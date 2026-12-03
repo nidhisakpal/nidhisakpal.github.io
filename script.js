@@ -1,29 +1,40 @@
-document.addEventListener('DOMContentLoaded', () => {
-    // See More dropdowns (only runs if there are any)
-    const seeMoreButtons = document.querySelectorAll('.see-more');
-    seeMoreButtons.forEach(button => {
-        button.addEventListener('click', () => {
-            const details = button.nextElementSibling;
-            const isExpanded = details.style.display === 'block';
-            details.style.display = isExpanded ? 'none' : 'block';
-            button.textContent = isExpanded ? 'See more' : 'See less';
-        });
-    });
+(() => {
+  const systemTheme = window.matchMedia('(prefers-color-scheme: dark)');
+  let preference = null;
 
-    // Dark mode toggle (works on all pages)
-    const toggleButton = document.getElementById('theme-toggle');
+  try {
+    preference = localStorage.getItem('darkMode');
+  } catch {
+    // The theme switch still works when storage is unavailable.
+  }
 
-    // Check saved dark mode preference
-    if (localStorage.getItem('darkMode') === 'enabled') {
-        document.body.classList.add('dark');
-        toggleButton.textContent = '☀️';
+  function applyTheme() {
+    const dark = preference === null ? systemTheme.matches : preference === 'enabled';
+    document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+    document.querySelector('.theme-switch')?.setAttribute('aria-pressed', String(dark));
+  }
+
+  applyTheme();
+  systemTheme.addEventListener('change', applyTheme);
+  window.addEventListener('storage', (event) => {
+    if (event.key === 'darkMode' || event.key === null) {
+      preference = event.newValue;
+      applyTheme();
     }
+  });
 
-    toggleButton.addEventListener('click', () => {
-        document.body.classList.toggle('dark');
-        const darkModeEnabled = document.body.classList.contains('dark');
-
-        toggleButton.textContent = darkModeEnabled ? '☀️' : '🌙';
-        localStorage.setItem('darkMode', darkModeEnabled ? 'enabled' : 'disabled');
+  document.addEventListener('DOMContentLoaded', () => {
+    const themeSwitch = document.querySelector('.theme-switch');
+    themeSwitch.hidden = false;
+    applyTheme();
+    themeSwitch.addEventListener('click', () => {
+      preference = document.documentElement.dataset.theme === 'dark' ? 'disabled' : 'enabled';
+      applyTheme();
+      try {
+        localStorage.setItem('darkMode', preference);
+      } catch {
+        // Keep the preference for the current page.
+      }
     });
-});
+  });
+})();

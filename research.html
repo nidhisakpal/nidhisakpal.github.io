@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Research notes — Nidhi Sakpal</title>
+  <meta name="description" content="Field notes from Nidhi Sakpal’s work on wall-climbing robots, long-context agents, army-ant CT scans, and gesture teleoperation.">
+  <link rel="icon" href="data:,">
+  <link rel="preload" href="assets/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/instrument-serif-italic.woff2" as="font" type="font/woff2" crossorigin>
+  <script src="script.js?v=469605457f"></script>
+  <link rel="stylesheet" href="styles.css?v=d610c71028">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-head">
+    <div class="wrap head-inner">
+      <a class="wordmark" href="index.html" aria-label="Nidhi Sakpal, home">
+        Nidhi Sakpal
+      </a>
+      <nav class="main-nav" aria-label="Main navigation">
+        <a href="index.html#experience">Experience</a>
+        <a href="research.html" aria-current="page">Research</a>
+        <a href="index.html#publications">Publications</a>
+        <a href="about.html">About</a>
+      </nav>
+      <div class="head-tools">
+        <button type="button" class="theme-switch" aria-pressed="false" aria-label="Dark mode" title="Dark mode" hidden><span aria-hidden="true"></span></button>
+        <a class="cv-link" href="assets/nidhi-sakpal-cv.pdf" aria-label="View Nidhi Sakpal’s CV (PDF)"><span class="doc-icon" aria-hidden="true"></span>CV</a>
+      </div>
+    </div>
+  </header>
+  <main id="main" class="wrap notes-page" tabindex="-1">
+    <div class="page-heading">
+      <p class="eyebrow with-rule">Robotics, AI safety &amp; imaging</p>
+      <h1>Research <em>notes.</em></h1>
+    </div>
+    <nav class="jump-nav" aria-label="Jump to a research note">
+      <a href="#chromaclimber">ChromaClimber</a>
+      <a href="#long-context">When Refusals Fail</a>
+      <a href="#bivouacs">Army-ant imaging</a>
+      <a href="#teleoperation">Gesture teleoperation</a>
+    </nav>
+
+    <article class="note" id="chromaclimber">
+      <figure class="note-figure">
+        <img src="assets/images/chromaclimber.webp" width="1100" height="564" alt="An illustration of overlapping beams of colored light falling across angled surfaces.">
+        <figcaption>Projected light study <span>Illustration</span></figcaption>
+      </figure>
+      <div class="note-copy">
+        <p class="eyebrow">Swissler Lab · Swarm robotics</p>
+        <h2>ChromaClimber</h2>
+        <p class="lead">How do you tell a wall-climbing robot where to go with a projector when every classroom is lit differently?</p>
+        <p>At NJIT, I developed software that calibrates the robot’s color sensor. I measured lighting conditions in classrooms and adjusted the classifier so that the robots could interpret projected commands as the ambient light changed.</p>
+        <p>Across three classrooms, our team’s sensing system correctly classified 94% of 2,784 readings. I co-authored the manuscript with Roberto Torres and Petras Swissler. We submitted it to ICRA 2027.</p>
+        <a class="text-link" href="https://innovative-robotics.github.io/">Visit the lab</a>
+      </div>
+    </article>
+
+    <article class="note" id="long-context">
+      <figure class="note-figure">
+        <img src="assets/images/long-context.webp" width="1100" height="564" alt="A sculptural stack of folded sheets representing a growing context window." loading="lazy">
+        <figcaption>Layers of context <span>Illustration</span></figcaption>
+      </figure>
+      <div class="note-copy">
+        <p class="eyebrow">Algoverse · AI safety</p>
+        <h2>When Refusals Fail</h2>
+        <p class="lead">Does an agent make the same safety decision after reading 200,000 tokens as it does after 1,000?</p>
+        <p>As an AI Safety Research Fellow, I ran AgentHarm evaluations, inspected agent responses, and troubleshot our evaluation code. We tracked both task performance and whether an agent refused a harmful request.</p>
+        <p>As context grew, refusal rates rose for some models and fell for others. The paper was accepted at the AAAI 2026 Workshop on Trust and Control in Agentic AI.</p>
+        <a class="text-link" href="https://arxiv.org/abs/2512.02445">Read the paper on arXiv</a>
+      </div>
+    </article>
+
+    <article class="note" id="bivouacs">
+      <figure class="note-figure">
+        <img src="assets/images/bivouac.webp" width="1100" height="564" alt="An illustrated volume of particles with three cross-sections pulled apart to show variations in density." loading="lazy">
+        <figcaption>Bivouac cross-section <span>Illustration</span></figcaption>
+      </figure>
+      <div class="note-copy">
+        <p class="eyebrow">Swissler Lab · Computational imaging</p>
+        <h2>Inside an army-ant bivouac</h2>
+        <p class="lead">Army ants form a temporary nest out of their own bodies. How tightly are they packed on the inside?</p>
+        <p>I built a Python pipeline to process gigabyte-scale stacks of 3D CT images. It automates the slice analysis in Fiji/ImageJ so we can measure how the density of ants changes across the nest.</p>
+        <p>This work with Dr. Petras Swissler was supported by NJIT’s URI Provost Summer Research Fellowship. I presented it at the 2025 Undergraduate Summer Research and Innovation Symposium.</p>
+        <div class="inline-links">
+          <a class="text-link" href="https://research.njit.edu/uri/sites/research.uri/files/2025%20BOOK%20OF%20ABSTRACTS.pdf#page=55">Read the symposium abstract</a>
+          <a class="text-link" href="https://github.com/nidhisakpal/antscan">View the code</a>
+        </div>
+      </div>
+    </article>
+
+    <article class="note" id="teleoperation">
+      <figure class="note-figure arm-note">
+        <img src="assets/images/arm-side.webp?v=c92ea1458b" width="1250" height="1000" alt="A side view of the articulated Kinova Gen3 robot arm and gripper." loading="lazy">
+        <figcaption>Kinova Gen3 <a href="assets/model-credits.txt">Model credits</a></figcaption>
+      </figure>
+      <div class="note-copy">
+        <p class="eyebrow">PIONEER Lab · Human–robot interaction</p>
+        <h2>Gesture teleoperation</h2>
+        <p class="lead">A webcam, a hand gesture, and a robot arm moving in simulation.</p>
+        <p>In Prof. Tsung-Chi Lin’s lab, I built a practice teleoperation pipeline for a virtual Kinova Gen3. MediaPipe tracks the hand, and ROS 2 and MoveIt Servo carry its motion commands to the arm.</p>
+        <p>Getting the coordinate frames right was a big part of the work. A movement that looks like “left” to the camera has to translate into the intended direction for the robot.</p>
+        <a class="text-link" href="https://pioneerlab-njit.github.io/team.html">Meet the PIONEER Lab</a>
+      </div>
+    </article>
+  </main>
+  <footer class="contact" id="contact">
+    <div class="wrap">
+      <div class="contact-main">
+        <div>
+          <h2>Get in <em>touch.</em></h2>
+          <a class="email-link" href="mailto:nidhi.a.sakpal@gmail.com">nidhi.a.sakpal@gmail.com</a>
+        </div>
+        <nav class="contact-links" aria-label="Contact and profiles">
+          <a href="https://www.linkedin.com/in/nidhisakpal/">LinkedIn</a>
+          <a href="https://github.com/nidhisakpal">GitHub</a>
+          <a href="assets/nidhi-sakpal-cv.pdf" download>Download CV</a>
+        </nav>
+      </div>
+      <div class="colophon">
+        <span>© 2026 Nidhi Sakpal</span>
+        <span>Newark, New Jersey</span>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
