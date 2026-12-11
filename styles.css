@@ -388,7 +388,7 @@ figcaption a { white-space: nowrap; }
   .honors li { flex-direction: row; }
 }
 
-@media (max-width: 39rem) {
+@media (max-width: 49rem) {
   .head-inner { display: grid; grid-template-columns: 1fr auto; gap: 0; padding-top: .48rem; }
   .wordmark { font-size: 1.05rem; }
   .head-tools { justify-self: end; }
