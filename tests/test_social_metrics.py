@@ -5,6 +5,7 @@ import unittest
 from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 from unittest.mock import patch
+from urllib.error import HTTPError
 
 from scripts import social_metrics as metrics
 
@@ -28,7 +29,38 @@ def tiktok(handle="bitsofnidhi", **stats):
     return parse(f'<script id="__UNIVERSAL_DATA_FOR_REHYDRATION__">{json.dumps(data)}</script>')
 
 
+def embed(*contexts):
+    options = [{"isProfileEmbed": True, "contextJSON": json.dumps({"context": item})} for item in contexts]
+    config = {"require": [["PolarisEmbedSimple", "init", [], options]]}
+    return parse('<div class="Embed" data-media-type="Profile" '
+                 'data-permalink="https://www.instagram.com/bitsofnidhi/?utm_source=ig_embed"></div>'
+                 f'<script>s.handle({json.dumps(config)})</script>')
+
+
 class SocialMetricsTests(unittest.TestCase):
+    def test_instagram_embed_requires_one_exact_account_context(self):
+        profile = {"username": "bitsofnidhi", "followers_count": 33, "posts_count": 5}
+        self.assertEqual(metrics.instagram_embed_counts(embed(profile)), {"followers": 33, "posts": 5})
+        for page in [embed(dict(profile, username="another")), embed(profile, profile),
+                     embed(dict(profile, followers_count="33K")), embed(dict(profile, posts_count=False)),
+                     embed({"username": "bitsofnidhi", "posts_count": 8, "other": profile}), parse("challenge")]:
+            with self.subTest(page=page), self.assertRaises(ValueError):
+                metrics.instagram_embed_counts(page)
+
+    def test_instagram_fallback_only_for_an_identified_or_missing_embed(self):
+        url = metrics.PROFILES["instagram"]
+        missing = HTTPError(url + "embed/", 404, "not found", {}, None)
+        for response in [embed(), embed({"username": "bitsofnidhi", "posts_count": 1}), missing]:
+            with patch.object(metrics, "fetch_page", side_effect=[response, instagram()]) as fetch:
+                self.assertEqual(metrics.fetch_counts("instagram"), {"followers": 1250, "posts": 1})
+                self.assertEqual([call.args[0] for call in fetch.call_args_list], [url + "embed/", url])
+        for response in [parse("Sign in"), HTTPError(url + "embed/", 429, "rate limited", {}, None),
+                         HTTPError(url + "challenge/", 404, "not found", {}, None)]:
+            with patch.object(metrics, "fetch_page", side_effect=[response]) as fetch:
+                with self.assertRaises((ValueError, HTTPError)):
+                    metrics.fetch_counts("instagram")
+                fetch.assert_called_once_with(url + "embed/")
+
     def test_exact_public_counts(self):
         self.assertEqual(metrics.instagram_counts(instagram()), {"followers": 1250, "posts": 1})
         self.assertEqual(metrics.tiktok_counts(tiktok(followerCount=0, videoCount=0, heartCount=0)),

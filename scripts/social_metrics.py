@@ -11,6 +11,7 @@ from html.parser import HTMLParser
 from http.client import HTTPException
 from pathlib import Path
 from urllib.error import HTTPError, URLError
+from urllib.parse import urlsplit
 from urllib.request import Request, urlopen
 
 
@@ -29,6 +30,9 @@ class ProfileHTML(HTMLParser):
         super().__init__()
         self.meta = {}
         self.tiktok_json = ""
+        self.embed_links = []
+        self.embed_scripts = []
+        self.in_script = False
         self.in_profile_script = False
 
     def handle_starttag(self, tag, attrs):
@@ -36,19 +40,31 @@ class ProfileHTML(HTMLParser):
         if tag == "meta" and attrs.get("property") in {"og:url", "og:description"}:
             self.meta[attrs["property"]] = attrs.get("content") or ""
         if tag == "script":
+            self.in_script = True
             self.in_profile_script = attrs.get("id") == "__UNIVERSAL_DATA_FOR_REHYDRATION__"
+        if tag == "div" and "Embed" in (attrs.get("class") or "").split() and attrs.get("data-media-type") == "Profile":
+            self.embed_links.append(attrs.get("data-permalink") or "")
 
     def handle_data(self, data):
         if self.in_profile_script:
             self.tiktok_json += data
+        if self.in_script and '"PolarisEmbedSimple"' in data and '"contextJSON"' in data:
+            self.embed_scripts.append(data)
 
     def handle_endtag(self, tag):
         if tag == "script":
+            self.in_script = False
             self.in_profile_script = False
 
 
+def public_url(url):
+    """Keep the scheme, host, and path for identity checks and diagnostic logs."""
+    parts = urlsplit(url)
+    return f"{parts.scheme}://{parts.hostname or ''}{parts.path}".rstrip("/")
+
+
 def instagram_counts(page):
-    canonical = page.meta.get("og:url", "").rstrip("/")
+    canonical = public_url(page.meta.get("og:url", ""))
     description = page.meta.get("og:description", "")
     if canonical != PROFILES["instagram"].rstrip("/") or f"(@{HANDLE})" not in description.lower():
         raise ValueError("Instagram did not return the requested public profile")
@@ -61,6 +77,45 @@ def instagram_counts(page):
     if not counts:
         raise ValueError("Instagram did not provide exact profile counts")
     return {"followers": int(counts[1].replace(",", "")), "posts": int(counts[3].replace(",", ""))}
+
+
+class MissingEmbedMetadata(ValueError):
+    """The public profile embed was identified, but its counters were omitted."""
+
+
+def instagram_embed_counts(page):
+    if [public_url(link) for link in page.embed_links] != [public_url(PROFILES["instagram"])]:
+        raise ValueError("Instagram did not return a single public embed for the requested profile")
+    options = []
+    decoder = json.JSONDecoder()
+    for script in page.embed_scripts:
+        for call in re.finditer(r"\bs\.handle\(\s*", script):
+            config, _ = decoder.raw_decode(script, call.end())
+            if not isinstance(config, dict):
+                continue
+            entries = config.get("require", [])
+            if not isinstance(entries, list):
+                raise ValueError("Instagram returned malformed embed configuration")
+            for item in entries:
+                if (isinstance(item, list) and len(item) == 4 and isinstance(item[3], list)
+                        and item[:2] == ["PolarisEmbedSimple", "init"]):
+                    options.extend(arg for arg in item[3] if isinstance(arg, dict) and arg.get("isProfileEmbed") is True)
+    if not options:
+        raise MissingEmbedMetadata("the identified Instagram embed omitted its profile data")
+    if len(options) != 1:
+        raise ValueError("Instagram returned ambiguous profile embed data")
+    try:
+        context = json.loads(options[0]["contextJSON"])["context"]
+        if context["username"].lower() != HANDLE:
+            raise ValueError("Instagram returned another account's embed")
+    except (KeyError, AttributeError, TypeError) as error:
+        raise ValueError("Instagram returned unidentified profile data") from error
+    if "followers_count" not in context or "posts_count" not in context:
+        raise MissingEmbedMetadata("the identified Instagram embed omitted a count")
+    counts = {"followers": context["followers_count"], "posts": context["posts_count"]}
+    if any(type(value) is not int or value < 0 for value in counts.values()):
+        raise ValueError("Instagram did not provide exact embed counts")
+    return counts
 
 
 def tiktok_counts(page):
@@ -78,16 +133,17 @@ def tiktok_counts(page):
     return counts
 
 
-def fetch_counts(platform):
-    url = PROFILES[platform]
+def fetch_page(url):
     request = Request(url, headers={
         "User-Agent": "NidhiPortfolio/1.0 (+https://nidhisakpal.github.io/social.html)",
         "Accept": "text/html",
         "Accept-Language": "en-US,en;q=0.9",
     })
     with urlopen(request, timeout=25) as response:
-        if response.geturl().rstrip("/") != url.rstrip("/") or response.headers.get_content_type() != "text/html":
-            raise ValueError("the public profile was unavailable")
+        destination = public_url(response.geturl())
+        content_type = response.headers.get_content_type()
+        if destination != public_url(url) or content_type != "text/html":
+            raise ValueError(f"unexpected profile response at {destination} ({content_type})")
         limit = 4 * 1024 * 1024
         html = response.read(limit + 1)
         if len(html) > limit:
@@ -95,7 +151,21 @@ def fetch_counts(platform):
         page = ProfileHTML()
         page.feed(html.decode(response.headers.get_content_charset() or "utf-8"))
         page.close()
-    return tiktok_counts(page) if platform == "tiktok" else instagram_counts(page)
+    return page
+
+
+def fetch_counts(platform):
+    url = PROFILES[platform]
+    if platform == "tiktok":
+        return tiktok_counts(fetch_page(url))
+    try:
+        return instagram_embed_counts(fetch_page(url + "embed/"))
+    except MissingEmbedMetadata:
+        pass
+    except HTTPError as error:
+        if error.code not in (404, 410) or public_url(error.filename) != public_url(url + "embed/"):
+            raise
+    return instagram_counts(fetch_page(url))
 
 
 def read_history(path):
