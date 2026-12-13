@@ -7,12 +7,23 @@
         "followers": 123,
         "posts": 6,
         "likes": 198
+      },
+      {
+        "date": "2026-12-13",
+        "followers": 123,
+        "posts": 5,
+        "likes": 231
       }
     ],
     "instagram": [
       {
         "date": "2026-12-11",
         "followers": 33,
+        "posts": 5
+      },
+      {
+        "date": "2026-12-13",
+        "followers": 41,
         "posts": 5
       }
     ]
