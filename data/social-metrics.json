@@ -19,6 +19,12 @@
         "followers": 121,
         "posts": 5,
         "likes": 255
+      },
+      {
+        "date": "2026-12-15",
+        "followers": 121,
+        "posts": 6,
+        "likes": 310
       }
     ],
     "instagram": [
@@ -36,6 +42,11 @@
         "date": "2026-12-14",
         "followers": 42,
         "posts": 5
+      },
+      {
+        "date": "2026-12-15",
+        "followers": 44,
+        "posts": 6
       }
     ]
   }
